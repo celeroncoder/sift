@@ -58,7 +58,11 @@ sealed interface Screen {
     data object AiLog : Screen
     data object AiUsage : Screen
     data object Bills : Screen
+    data object Money : Screen
 }
+
+/** The top-level screens in the bottom bar, in order. */
+val TABS = listOf(Screen.Inbox, Screen.Money, Screen.Bills, Screen.Settings())
 
 /** One editable rule in the rule sheet, drafted by the AI or written by hand. */
 data class DraftRule(val id: Int, val type: Int, val pattern: String, val tag: String)
@@ -339,6 +343,15 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         stack.removeAt(stack.lastIndex)
         return true
     }
+    /** Bottom-bar navigation: every tab sits one step above the inbox, so back always lands there. */
+    fun selectTab(screen: Screen) {
+        sheet = null; sheetParent = null
+        if (stack.size == (if (screen == Screen.Inbox) 1 else 2) && stack.last() == screen) return
+        stack.clear()
+        stack.add(Screen.Inbox)
+        if (screen != Screen.Inbox) stack.add(screen)
+    }
+
     fun openBills() {
         stack.clear()
         stack.add(Screen.Inbox)

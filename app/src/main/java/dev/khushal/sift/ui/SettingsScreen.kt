@@ -73,7 +73,8 @@ fun SettingsScreen(vm: AppViewModel, @Suppress("UNUSED_PARAMETER") page: String?
     val scroll = rememberScrollState()
     Column(Modifier.fillMaxSize()) {
         TopBar {
-            ScreenHeader("Settings", onBack = { vm.back() }) { ActivityButton(vm) }
+            LargeTitle("Settings") { ActivityButton(vm) }
+            Spacer(Modifier.height(Space.gap))
         }
         Column(
             Modifier.fadingEdges(scroll).verticalScroll(scroll)
@@ -108,7 +109,6 @@ private fun SettingsMenu(vm: AppViewModel) {
     val c = Sift.colors
     val tags by vm.tags.collectAsStateWithLifecycle()
     val rules by vm.rules.collectAsStateWithLifecycle()
-    val bills by vm.upcoming.collectAsStateWithLifecycle()
     val palette = Themes.resolve(androidx.compose.ui.platform.LocalContext.current, vm.themeKey)
     fun open(p: String) { vm.sheet = SheetState.Page(p) }
     Column(verticalArrangement = Arrangement.spacedBy(24.dp)) {
@@ -120,8 +120,6 @@ private fun SettingsMenu(vm: AppViewModel) {
             SettingRow(Icons.Hand, "Swipe actions", "${swipeLabel(vm.swipeRight)} · ${swipeLabel(vm.swipeLeft)}", onClick = { open(SettingsPage.SWIPE) })
             Hairline(52.dp)
             SettingRow(Icons.Filter, "Rules", if (rules.isEmpty()) "None" else "${rules.size}", onClick = { open(SettingsPage.RULES) })
-            Hairline(52.dp)
-            SettingRow(Icons.Calendar, "Bills and dues", if (bills.isEmpty()) null else "${bills.size} upcoming", onClick = { vm.open(Screen.Bills) })
         }
         Group {
             SettingRow(Icons.Chip, "AI sorting", if (vm.aiEnabled && vm.hasApiKey) "On" else "Off", onClick = { open(SettingsPage.AI) })

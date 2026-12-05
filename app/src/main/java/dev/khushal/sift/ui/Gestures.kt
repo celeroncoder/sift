@@ -150,6 +150,26 @@ fun TopBar(modifier: Modifier = Modifier, content: @Composable ColumnScope.() ->
     )
 }
 
+/** Large title header for a top-level screen: 32 title (optional caption under it), round actions on the right. */
+@Composable
+fun LargeTitle(
+    title: String,
+    subtitle: String? = null,
+    titleModifier: Modifier = Modifier,
+    actions: @Composable RowScope.() -> Unit = {},
+) {
+    Row(
+        Modifier.fillMaxWidth().padding(start = Space.gutter, end = 12.dp, top = 16.dp, bottom = 4.dp),
+        verticalAlignment = Alignment.Bottom,
+    ) {
+        Column(Modifier.weight(1f)) {
+            T(title, Sift.type.display, maxLines = 1, modifier = titleModifier)
+            if (subtitle != null) T(subtitle, Sift.type.caption, Sift.colors.muted, maxLines = 1)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, content = actions)
+    }
+}
+
 /** Sub-screen header: back (and optional actions) on one row, the large left-aligned title under it. */
 @Composable
 fun ColumnScope.ScreenHeader(title: String, onBack: () -> Unit, actions: @Composable RowScope.() -> Unit = {}) {
