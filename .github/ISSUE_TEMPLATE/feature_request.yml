@@ -1,0 +1,20 @@
+name: Feature request
+description: Suggest an idea for Sift
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What problem would this solve?
+      description: Describe the situation, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like Sift to do?
+  - type: textarea
+    id: privacy
+    attributes:
+      label: Does it need anything to leave the phone?
+      description: Sift keeps messages on the device by default. If the idea needs a network call, say what would be sent and to whom.

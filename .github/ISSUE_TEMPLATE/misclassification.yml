@@ -1,0 +1,42 @@
+name: Message sorted wrong
+description: A message went to the wrong tag, or a bill, transaction or code was missed or misread
+labels: [classifier]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Each report becomes a test case, so the wording matters more than the details. **Rewrite the message with made-up names, numbers, amounts and account digits**, keeping the same structure.
+  - type: input
+    id: sender
+    attributes:
+      label: Sender ID
+      description: The sender as shown, for example VM-HDFCBK, AX-AIRTEL, or "a phone number"
+      placeholder: VM-HDFCBK
+    validations:
+      required: true
+  - type: textarea
+    id: message
+    attributes:
+      label: Message (rewritten)
+      placeholder: "Rs 1,249.00 debited from a/c **1234 on 04-12-26 to SWIGGY. Avl bal Rs 10,000.00"
+    validations:
+      required: true
+  - type: input
+    id: got
+    attributes:
+      label: What Sift did
+      placeholder: "Tagged Promotions / bill not found / wrong due date"
+    validations:
+      required: true
+  - type: input
+    id: want
+    attributes:
+      label: What it should have done
+      placeholder: "Transactions, ₹1,249 spent at Swiggy"
+    validations:
+      required: true
+  - type: dropdown
+    id: ai
+    attributes:
+      label: Was AI sorting on?
+      options: ["No", "Yes", "Not sure"]

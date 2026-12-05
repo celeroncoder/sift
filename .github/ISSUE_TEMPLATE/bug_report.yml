@@ -1,0 +1,43 @@
+name: Bug report
+description: Something in Sift doesn't work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. **Don't paste real messages, phone numbers, codes or account details.** Rewrite anything personal with made-up values.
+        For a message that landed in the wrong tag, use **Message sorted wrong** instead. For security problems, see [SECURITY.md](https://github.com/celeroncoder/sift/blob/main/SECURITY.md).
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open …
+        2. Tap …
+  - type: input
+    id: version
+    attributes:
+      label: Sift version
+      description: Settings → bottom of the page
+      placeholder: "0.6.0"
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Phone and Android version
+      placeholder: "Pixel 8, Android 15"
+    validations:
+      required: true
+  - type: textarea
+    id: extra
+    attributes:
+      label: Screenshots or logs
+      description: Blur or crop out message text and numbers first.
