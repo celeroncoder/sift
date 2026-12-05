@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -39,11 +40,12 @@ fun BillsScreen(vm: AppViewModel) {
 
     Column(Modifier.fillMaxSize()) {
         TopBar {
-            ScreenHeader("Bills and dues", onBack = { vm.back() })
+            LargeTitle("Bills", if (open.isEmpty()) "Nothing due" else "${open.size} open")
+            Spacer(Modifier.height(Space.gap))
         }
         LazyColumn(
             Modifier.fadingEdges(list), state = list,
-            contentPadding = PaddingValues(start = Space.gutter, end = Space.gutter, top = 8.dp, bottom = bottom),
+            contentPadding = PaddingValues(start = Space.gutter, end = Space.gutter, top = 16.dp, bottom = bottom),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
             item {

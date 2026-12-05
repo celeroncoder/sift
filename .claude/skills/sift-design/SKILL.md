@@ -44,7 +44,7 @@ Material's `Text`, `Surface`, `Scaffold`, `TopAppBar`, `TextField`, `Card` or ty
 ## Type and icons
 
 - Platform font (`FontFamily.Default`: Roboto / Google Sans). No bundled web fonts.
-- Four sizes: large title 32 (`display`, inbox only), row title 17 semibold (`heading`), body 15
+- Four sizes: large title 32 (`display`, top-level tabs only), row title 17 semibold (`heading`), body 15
   (`body`, `bodyStrong`, `label`), meta 13 (`caption`, `overline`). Sub-screen titles are 26
   (`title`) and never share a screen with `display`. No other sizes.
 - Hierarchy is size + weight + one label colour at three opacities: `text`, `muted` (~62%),
@@ -63,8 +63,13 @@ Rows are separated by space, not lines; hairlines only inside grouped cards, ins
 ## Layout
 
 - **Every screen** starts with `TopBar { … }`: chrome background, rounded bottom (28dp), status bar
-  inside it. Pushed screens use `ScreenHeader(title, onBack) { actions }`: round filled back
-  button, centred 17pt title, actions on the right. Only the inbox has a large title.
+  inside it. Top-level tabs (Inbox, Money, Bills, Settings) put a `LargeTitle(title, subtitle) { actions }`
+  in it; pushed screens use `ScreenHeader(title, onBack) { actions }`: round filled back
+  button, centred 17pt title, actions on the right.
+- **Bottom navigation:** top-level tabs share the floating `NavBar` (icon tabs on a raised pill, the
+  current one on `glass(true)`) with the `ComposeFab` beside it, drawn once in `App.kt`. Tabs switch
+  with `vm.selectTab(...)` and a 200ms crossfade; back from any tab returns to the inbox. Pushed screens
+  hide the bar. Tab lists already get the bar's height through `LocalActivityInset`.
 - Section labels are sentence case, `label` size, `muted`, inset 16dp to line up with the text
   inside the card below; footnotes (`Note`) use the same 16dp inset. Rows are ≥56dp.
   The inbox top bar also holds search, the tag chips and the money segmented control.
@@ -78,10 +83,12 @@ Rows are separated by space, not lines; hairlines only inside grouped cards, ins
 
 ## Colour discipline
 
-- One accent, used rarely: the single primary action (`Button(primary = true)`, send), the
-  unread dot, outgoing bubbles, active toggles and progress. Nothing else is accent-filled.
+- One accent, used rarely: the single primary action (`Button(primary = true)`, send, the compose
+  button), the unread dot, outgoing bubbles, active toggles and progress. Nothing else is accent-filled.
 - Selected states are neutral: `glass(selected = true)` (text at 13%); resting controls use
-  `glass()` (text at 6%). This is the "material" for chips, icon buttons, fields and floating UI.
+  `glass()` (text at 6%). This is the "material" for icon buttons, fields and floating UI.
+  Filter chips are the exception: the selected chip is inverted (`text` fill, `bg` label) so the
+  active filter reads at a glance; resting chips stay `glass()`.
 - Unread is a dot in the left margin, never a count badge on a row. Chip counts are `faint` text.
 - Tags appear as a coloured `Dot` (rows) or a neutral `TagPill` with a dot; never a tinted pill
   on every row.
@@ -92,6 +99,7 @@ Rows are separated by space, not lines; hairlines only inside grouped cards, ins
 | --- | --- |
 | Primary / secondary action | `Button(primary = true/false, icon = …)` |
 | Round icon action | `IconButton` (filled at rest in top bars, `filled = false` for back/close) |
+| Top-level navigation | `NavBar` + `ComposeFab` (in `App.kt`), `LargeTitle` in each tab's `TopBar` |
 | Tabs / filters | `Chip` in a `LazyRow` with `fadingEdgesX` |
 | 2–3 way switch | `Segmented` |
 | On/off | `Toggle` (Material 3 switch) |
@@ -158,7 +166,7 @@ Privacy notes name exactly what leaves the phone. Use "messages", not "SMS", in 
 
 - [ ] Spacing from `Space` tokens only; 20dp gutter; 48dp touch targets; 4dp grid
 - [ ] At most four type sizes; platform font; hierarchy via `text` / `muted` / `faint`
-- [ ] Accent only on the primary action, unread dot, outgoing bubble, toggles/progress; selected = neutral `glass(true)`
+- [ ] Accent only on the primary action, unread dot, outgoing bubble, toggles/progress; selected = neutral `glass(true)` (filter chips: inverted)
 - [ ] No emoji or text glyphs as icons; Lucide-style `Icons` only
 - [ ] Screen starts with `TopBar`; content on `bg`; insets include `LocalActivityInset` (undo bar)
 - [ ] Section actions sit on the section row (`SectionLabel` + right-aligned caption action), never crammed into the header

@@ -58,6 +58,13 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import kotlinx.coroutines.delay
 import dev.khushal.sift.Screen
+import dev.khushal.sift.TABS
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.foundation.layout.navigationBars
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.animation.core.animateFloatAsState
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -96,13 +103,20 @@ fun App(vm: AppViewModel) {
             BackHandler(vm.stack.size > 1 && vm.sheet == null) { vm.back() }
             val saveable = rememberSaveableStateHolder()
             val busy = vm.activity.collectAsStateWithLifecycle().value.isNotEmpty()
-            CompositionLocalProvider(LocalActivityInset provides if (vm.undo != null) 72.dp else 0.dp) {
+            val tabbed = screen in TABS
+            val inset = (if (vm.undo != null) 72.dp else 0.dp) + (if (tabbed) NAV_INSET else 0.dp)
+            CompositionLocalProvider(LocalActivityInset provides inset) {
             AnimatedContent(
                 targetState = screen,
                 transitionSpec = {
-                    val dir = if (depth(targetState) >= depth(initialState)) 1 else -1
-                    (slideInHorizontally(tween(240)) { dir * it / 6 } + fadeIn(tween(200))) togetherWith
-                        (slideOutHorizontally(tween(200)) { -dir * it / 8 } + fadeOut(tween(140)))
+                    if (initialState in TABS && targetState in TABS) {
+                        // Switching tabs: a quiet crossfade, no direction.
+                        fadeIn(tween(200)) togetherWith fadeOut(tween(140))
+                    } else {
+                        val dir = if (depth(targetState) >= depth(initialState)) 1 else -1
+                        (slideInHorizontally(tween(240)) { dir * it / 6 } + fadeIn(tween(200))) togetherWith
+                            (slideOutHorizontally(tween(200)) { -dir * it / 8 } + fadeOut(tween(140)))
+                    }
                 },
                 label = "screen",
             ) { s ->
@@ -116,12 +130,43 @@ fun App(vm: AppViewModel) {
                     Screen.AiLog -> AiLogScreen(vm)
                     Screen.AiUsage -> AiUsageScreen(vm)
                     Screen.Bills -> BillsScreen(vm)
+                    Screen.Money -> MoneyScreen(vm)
                 }
                 }
             }
             }
+            // A soft fade from the page colour behind the floating bar, so rows don't read through it.
+            val scrim by animateFloatAsState(if (tabbed) 1f else 0f, tween(200), label = "navScrim")
+            Box(
+                Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                    .height(WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 120.dp)
+                    .graphicsLayer { alpha = scrim }
+                    .background(Brush.verticalGradient(0f to c.bg.copy(alpha = 0f), 0.4f to c.bg)),
+            )
             Column(Modifier.align(Alignment.BottomCenter).navigationBarsPadding(), horizontalAlignment = Alignment.CenterHorizontally) {
                 UndoBar(vm.undo?.label, vm::runUndo)
+                AnimatedVisibility(
+                    tabbed,
+                    enter = slideInVertically(tween(240, easing = FastOutSlowInEasing)) { it } + fadeIn(tween(200)),
+                    exit = slideOutVertically(tween(200)) { it } + fadeOut(tween(140)),
+                ) {
+                    Row(
+                        Modifier.widthIn(max = 480.dp).fillMaxWidth().padding(start = Space.gutter, end = Space.gutter, top = 4.dp, bottom = 12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        NavBar(
+                            listOf(
+                                NavItem(Icons.Message, "Messages", screen == Screen.Inbox) { vm.selectTab(Screen.Inbox) },
+                                NavItem(Icons.Wallet, "Money", screen == Screen.Money) { vm.selectTab(Screen.Money) },
+                                NavItem(Icons.Calendar, "Bills", screen == Screen.Bills) { vm.selectTab(Screen.Bills) },
+                                NavItem(Icons.Settings, "Settings", screen is Screen.Settings) { vm.selectTab(Screen.Settings()) },
+                            ),
+                            Modifier.weight(1f),
+                        )
+                        Spacer(Modifier.width(12.dp))
+                        ComposeFab({ vm.open(Screen.Compose) })
+                    }
+                }
             }
             Sheets(vm)
         }
@@ -129,7 +174,7 @@ fun App(vm: AppViewModel) {
 }
 
 private fun depth(s: Screen) = when (s) {
-    Screen.Inbox -> 0
+    Screen.Inbox, Screen.Money -> 0
     is Screen.Thread, Screen.Bills, Screen.Compose -> 1
     is Screen.Settings -> if (s.page == null) 1 else 2
     Screen.AiLog, Screen.AiUsage -> 3
@@ -137,6 +182,9 @@ private fun depth(s: Screen) = when (s) {
 
 /** Extra bottom padding lists add while the activity bar is showing, so it never covers content. */
 val LocalActivityInset = compositionLocalOf { 0.dp }
+
+/** Room the floating bottom bar takes on top-level screens (64 bar + 16 margins), added to [LocalActivityInset]. */
+private val NAV_INSET = 80.dp
 
 
 @Composable

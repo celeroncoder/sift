@@ -1,5 +1,7 @@
 package dev.khushal.sift.ui
 
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
@@ -65,6 +67,19 @@ fun compactRupees(v: Double): String = when {
     v >= 1_000 -> "₹%.1fk".format(v / 1_000)
     else -> "₹%.0f".format(v)
 }.replace(".0", "")
+
+/** The Money tab: this month's spending overview, on its own. */
+@Composable
+fun MoneyScreen(vm: AppViewModel) {
+    val bottom = androidx.compose.foundation.layout.WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding() + 16.dp + LocalActivityInset.current
+    Column(Modifier.fillMaxSize()) {
+        TopBar {
+            LargeTitle("Money") { ActivityButton(vm) }
+            Spacer(Modifier.height(Space.gap))
+        }
+        MoneyView(vm, bottom)
+    }
+}
 
 @Composable
 fun MoneyView(vm: AppViewModel, bottom: Dp) {

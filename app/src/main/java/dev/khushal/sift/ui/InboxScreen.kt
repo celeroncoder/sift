@@ -92,20 +92,18 @@ fun InboxScreen(vm: AppViewModel) {
 
     Column(Modifier.fillMaxSize()) {
         TopBar {
-            Row(Modifier.fillMaxWidth().padding(start = Space.gutter, end = 12.dp, top = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Column(Modifier.weight(1f)) {
-                    T("Sift", Sift.type.display, modifier = Modifier.graphicsLayer {
-                        scaleX = titleScale; scaleY = titleScale; transformOrigin = TransformOrigin(0f, 0.5f)
-                    }.then(if (dev.khushal.sift.BuildConfig.DEBUG) Modifier.press(onLongClick = vm::demoActivity, ripple = false) {} else Modifier))
-                    T(if (inboxUnread > 0) "%,d unread in your inbox".format(inboxUnread) else "All caught up", Sift.type.caption, c.muted, maxLines = 1)
-                }
+            LargeTitle(
+                "Inbox",
+                if (inboxUnread > 0) "%,d unread".format(inboxUnread) else "All caught up",
+                titleModifier = Modifier.graphicsLayer {
+                    scaleX = titleScale; scaleY = titleScale; transformOrigin = TransformOrigin(0f, 0.5f)
+                }.then(if (dev.khushal.sift.BuildConfig.DEBUG) Modifier.press(onLongClick = vm::demoActivity, ripple = false) {} else Modifier),
+            ) {
                 ActivityButton(vm)
                 IconButton(if (searching) Icons.Close else Icons.Search, {
                     searching = !searching
                     if (!searching) vm.query.value = ""
                 })
-                Spacer(Modifier.width(8.dp))
-                IconButton(Icons.Sliders, { vm.open(Screen.Settings()) })
             }
 
             AnimatedVisibility(searching, enter = expandVertically(tween(220)) + fadeIn(), exit = shrinkVertically(tween(180)) + fadeOut()) {
@@ -126,7 +124,7 @@ fun InboxScreen(vm: AppViewModel) {
                     contentPadding = PaddingValues(horizontal = Space.gutter, vertical = 4.dp),
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
                 ) {
-                    item { Chip("Inbox", tab == null, { vm.tab.value = null }, count = inboxUnread) }
+                    item { Chip("All", tab == null, { vm.tab.value = null }, count = inboxUnread) }
                     items(tags, key = { it.id }) { t ->
                         Chip(t.name, tab == t.id, { vm.tab.value = t.id }, dot = Color(t.color), count = unread[t.id] ?: 0)
                     }
@@ -297,7 +295,7 @@ private fun UpcomingBills(vm: AppViewModel, bills: List<AlertEntity>) {
     Column(Modifier.padding(horizontal = Space.gutter).padding(top = 4.dp, bottom = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             SectionLabel("Upcoming · ${bills.size}", Modifier.weight(1f), bottom = 0.dp)
-            Box(Modifier.heightIn(min = Space.touch).press(shape = CircleShape) { vm.open(Screen.Bills) }.padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.heightIn(min = Space.touch).press(shape = CircleShape) { vm.selectTab(Screen.Bills) }.padding(horizontal = 8.dp), contentAlignment = Alignment.Center) {
                 T("See all", Sift.type.caption, c.muted)
             }
         }

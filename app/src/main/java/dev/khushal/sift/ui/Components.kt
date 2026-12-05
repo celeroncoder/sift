@@ -1,5 +1,10 @@
 package dev.khushal.sift.ui
 
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -209,12 +214,16 @@ fun TagPill(name: String, color: Color, modifier: Modifier = Modifier, onClick: 
     }
 }
 
-/** Filter pill: 36dp visual inside a 48dp touch row. Selected = neutral grey fill, never brand colour. */
+/**
+ * Filter pill: 36dp visual inside a 48dp touch row. Resting = neutral glass; selected = inverted
+ * (label colour fill, page-colour text), so the active filter reads at a glance. Never brand colour.
+ */
 @Composable
 fun Chip(label: String, selected: Boolean, onClick: () -> Unit, dot: Color? = null, count: Int = 0) {
     val c = Sift.colors
     val haptic = LocalHapticFeedback.current
-    val bg by animateColorAsState(if (selected) glass(selected = true) else glass(), tween(150), label = "chipBg")
+    val bg by animateColorAsState(if (selected) c.text else glass(), tween(150), label = "chipBg")
+    val fg by animateColorAsState(if (selected) c.bg else c.text, tween(150), label = "chipFg")
     val source = remember { MutableInteractionSource() }
     Box(
         Modifier.heightIn(min = Space.touch)
@@ -229,13 +238,64 @@ fun Chip(label: String, selected: Boolean, onClick: () -> Unit, dot: Color? = nu
                 Dot(dot, 7.dp)
                 Spacer(Modifier.width(8.dp))
             }
-            T(label, Sift.type.label, if (selected) c.text else c.muted)
+            T(label, Sift.type.label, fg)
             if (count > 0) {
                 Spacer(Modifier.width(8.dp))
-                T(if (count > 99) "99+" else count.toString(), Sift.type.caption, c.faint)
+                T(if (count > 99) "99+" else count.toString(), Sift.type.caption, fg.copy(alpha = 0.55f))
             }
         }
     }
+}
+
+/** One destination in [NavBar]. */
+class NavItem(val icon: ImageVector, val label: String, val selected: Boolean, val onClick: () -> Unit)
+
+/**
+ * Floating bottom bar: a raised pill of icon tabs, the current one on a neutral glass pill. 64dp tall,
+ * each tab a 48dp+ touch target. Sits above the gesture bar with a 12dp margin.
+ */
+@Composable
+fun NavBar(items: List<NavItem>, modifier: Modifier = Modifier) {
+    val c = Sift.colors
+    val haptic = LocalHapticFeedback.current
+    Row(
+        modifier.height(64.dp)
+            .shadow(16.dp, CircleShape, ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.18f))
+            .clip(CircleShape)
+            .background(if (c.dark) c.surfaceHi else c.surface)
+            .border(1.dp, c.line, CircleShape)
+            .padding(6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        items.forEach { item ->
+            val bg by animateColorAsState(if (item.selected) glass(selected = true) else Color.Transparent, tween(150), label = "navBg")
+            Box(
+                Modifier.weight(1f).fillMaxHeight()
+                    .semantics { contentDescription = item.label; role = Role.Tab; selected = item.selected }
+                    .press(shape = CircleShape) {
+                        if (!item.selected) haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove)
+                        item.onClick()
+                    }
+                    .background(bg, CircleShape),
+                contentAlignment = Alignment.Center,
+            ) { Icon(item.icon, if (item.selected) c.text else c.muted, 22.dp) }
+        }
+    }
+}
+
+/** The floating "new message" button beside [NavBar]: the screen's one accent-filled action. */
+@Composable
+fun ComposeFab(onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val c = Sift.colors
+    val shape = RoundedCornerShape(22.dp)
+    Box(
+        modifier.size(64.dp)
+            .shadow(16.dp, shape, ambientColor = Color.Black.copy(alpha = 0.10f), spotColor = Color.Black.copy(alpha = 0.18f))
+            .semantics { contentDescription = "New message"; role = Role.Button }
+            .press(scale = 0.94f, shape = shape, onClick = onClick)
+            .background(c.accent, shape),
+        contentAlignment = Alignment.Center,
+    ) { Icon(Icons.SquarePen, c.onAccent, 22.dp) }
 }
 
 /** On/off: the platform's Material 3 switch, in Sift's colours. */
