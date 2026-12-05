@@ -102,7 +102,7 @@ dependencies {
     implementation("androidx.work:work-runtime-ktx:2.12.0")
     // Installs the Compose/AndroidX startup profiles on sideloaded installs (no Play Store to do it).
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
-    implementation("com.squareup.okhttp3:okhttp:4.12.0")
+    implementation("com.squareup.okhttp3:okhttp:5.5.1")
     // Core SDK only (no NDK) to keep the APK small.
     implementation("io.sentry:sentry-android-core:7.18.1")
 
