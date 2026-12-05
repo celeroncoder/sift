@@ -104,7 +104,7 @@ dependencies {
     implementation("androidx.profileinstaller:profileinstaller:1.4.1")
     implementation("com.squareup.okhttp3:okhttp:4.12.0")
     // Core SDK only (no NDK) to keep the APK small.
-    implementation("io.sentry:sentry-android-core:7.18.1")
+    implementation("io.sentry:sentry-android-core:8.67.0")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.json:json:20260814")
