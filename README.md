@@ -83,7 +83,7 @@ Builds made with a `SENTRY_DSN` environment variable (or `sentry.dsn=` in `local
 
 ## Build
 
-Requires JDK 17 and the Android SDK (platform 35). No API keys are needed: without them, senders show initials instead of logos and nothing is sent to Sentry. Optional keys and release signing are listed in [CONTRIBUTING.md](CONTRIBUTING.md#getting-set-up).
+Requires JDK 17 and the Android SDK (platform 36). No API keys are needed: without them, senders show initials instead of logos and nothing is sent to Sentry. Optional keys and release signing are listed in [CONTRIBUTING.md](CONTRIBUTING.md#getting-set-up).
 
 ```bash
 ./gradlew testDebugUnitTest   # classifier, redactor, prompt parser tests

@@ -15,7 +15,7 @@ Thanks for helping. Sift reads people's text messages, so privacy and correctnes
 
 ## Getting set up
 
-You need JDK 17 and the Android SDK (platform 35). No API keys are needed to build or run.
+You need JDK 17 and the Android SDK (platform 36). No API keys are needed to build or run.
 
 ```bash
 ./gradlew testDebugUnitTest lintDebug assembleDebug

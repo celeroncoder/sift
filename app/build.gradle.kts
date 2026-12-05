@@ -6,7 +6,7 @@ plugins {
 
 android {
     namespace = "dev.khushal.sift"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         applicationId = "dev.khushal.sift"
@@ -96,7 +96,7 @@ dependencies {
     implementation("androidx.room:room-runtime:2.8.5")
     implementation("androidx.room:room-ktx:2.8.5")
     ksp("androidx.room:room-compiler:2.8.5")
-    implementation("net.zetetic:sqlcipher-android:4.6.1@aar")
+    implementation("net.zetetic:sqlcipher-android:4.21.0@aar")
     implementation("androidx.sqlite:sqlite-ktx:2.4.0")
 
     implementation("androidx.work:work-runtime-ktx:2.12.0")
